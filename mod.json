@@ -1,0 +1,11 @@
+{
+  "name": "class-guide",
+  "version": "1.0.0",
+  "author": "Local",
+  "description": "Browse offline class builds, recommended stats and skill priorities in the in-game Escape menu.",
+  "default": "off",
+  "requires": {
+    "app": ">=1.8.5",
+    "era": "pre-renewal"
+  }
+}

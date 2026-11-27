@@ -1,0 +1,40 @@
+
+-	script	ClassGuide#coach	-1,{
+	end;
+OnInit:
+	bindatcmd "classguide", strnpcinfo(3) + "::OnRead", 0, 99;
+	end;
+
+OnPCBaseLvUpEvent:
+OnPCJobLvUpEvent:
+	dispbottom "@@event classguide level";
+	end;
+
+OnRead:
+	.@request = atoi(.@atcmd_parameters$[0]);
+	if (.@request < 1)
+		end;
+	.@reply$ = Class + "|" + jobname(Class) + "|" + jobname(BaseJob) + "|" + BaseLevel + "|" + JobLevel + "|" + StatusPoint + "|" + SkillPoint + "|";
+	setarray .@params[0], bStr, bAgi, bVit, bInt, bDex, bLuk;
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (.@i)
+			.@reply$ += ",";
+		.@reply$ += readparam(.@params[.@i]) + ":" + needed_status_point(.@params[.@i], 1);
+	}
+	.@reply$ += "|";
+	if (.@atcmd_parameters$[1] != "") {
+		explode(.@ids$, .@atcmd_parameters$[1], ",");
+		.@n = min(38, getarraysize(.@ids$));
+		for (.@i = 0; .@i < .@n; .@i++) {
+			if (.@i)
+				.@reply$ += ",";
+			.@id = atoi(.@ids$[.@i]);
+			.@reply$ += (.@id > 0 && .@id <= 10000) ? getskilllv(.@id) : 0;
+		}
+	}
+	.@length = getstrlen(.@reply$);
+	.@parts = (.@length + 179) / 180;
+	for (.@i = 0; .@i < .@parts; .@i++)
+		dispbottom "@@reply " + .@request + " " + (.@i + 1) + "/" + .@parts + " " + substr(.@reply$, .@i * 180, min(.@length, (.@i + 1) * 180) - 1);
+	end;
+}
