@@ -7,3 +7,9 @@ Build priorities are original summaries based on iRO Wiki Classic, Adventurer Gu
 - https://irowiki.org/classic/Classes
 - https://github.com/rhewid/adventurer-guide
 - https://github.com/BlaXun/ro-endgame-classes
+
+## Playtest
+
+Ragnarok Offline 1.8.5 on a separate local character. The locked Novice build survived reopening the game and showed the next stat and skill. Automatic opening on an earned level-up is still pending verification.
+
+![The locked Class Guide build open in Alberta with Dexterity and Basic Skill recommendations](docs/images/locked-build.png)
