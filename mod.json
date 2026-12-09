@@ -1,8 +1,8 @@
 {
   "name": "eG-Class-Guide-plus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Local",
-  "description": "Browse offline class builds, recommended stats and skill priorities in the in-game Escape menu.",
+  "description": "Offline class builds, stat and skill priorities, plus pre-renewal leveling spots for your level with clickable Navigation coordinates.",
   "default": "off",
   "requires": {
     "app": ">=1.8.5",
