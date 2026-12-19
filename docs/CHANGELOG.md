@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - Class Guide defaults to Companion Party Overhaul 3.17.0 stat milestones for 26 jobs and their 20 high and transcendent variants. Existing character locks keep their previous selections.
 - Skill suggestions prioritize party-role casts and their pre-renewal prerequisites for 14 job families. Other jobs keep their Class Guide skill plans.
