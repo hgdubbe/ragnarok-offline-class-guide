@@ -1,7 +1,9 @@
 
-import classes from './builds.js';
+import builds from './builds.js';
+import { withCompanion, afterMilestones } from './companion.js';
 import { spotsForLevel, routeOf } from './spots.js';
 
+export const classes = builds.map(withCompanion);
 const byName = new Map(classes.map(c => [c.name,c]));
 const STAT = ['STR','AGI','VIT','INT','DEX','LUK'];
 const key = text => String(text||'').toLowerCase().replace(/[^a-z]/g,'');
@@ -20,8 +22,13 @@ export function phaseFor(locked, current) {
         seen.add(name);
         const c = byName.get(name);
         if (!c) continue;
-        if (c === current) {
+        if (c.name === current.name) {
             if (name === locked.job) return c.builds[locked.index];
+            if (locked.build.companion) {
+                if (['Monk','Champion'].includes(locked.job) && name.endsWith('Acolyte'))
+                    return c.builds.find(b => b.title === 'Monk preparation') || c.builds[0];
+                return c.builds.find(b => b.companion) || c.builds[0];
+            }
             const words = new Set(locked.build.title.toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3));
             return c.builds.find(b => b.title.toLowerCase().split(/[^a-z]+/).some(word => words.has(word))) || c.builds[0];
         }
@@ -40,7 +47,7 @@ export function parseStatus(reply, ids=[]) {
     if (info.some(n => !Number.isInteger(n) || n < 0) || rows.length !== 6 ||
         rows.some(pair => pair.length !== 2 || pair.some(n => !Number.isInteger(n) || n < 0)) ||
         levels.length !== ids.length || levels.some(n => !Number.isInteger(n) || n < 0)) throw Error('Invalid character data');
-    return { name, current:names.get(key(name))||names.get(key(baseName)), base:+base, job:+job,
+    return { name, current:names.get(key(name).replace(/^baby/,''))||names.get(key(baseName)), base:+base, job:+job,
         status:+status, skills:+skills, stats:Object.fromEntries(STAT.map((k,i)=>[k,rows[i]])),
         levels:new Map(ids.map((id,i)=>[id,levels[i]])) };
 }
@@ -60,7 +67,8 @@ export function openRoute(route, doc = document) {
 }
 
 export function nextChoices(locked, phase, player) {
-    const stat = locked.build.statGoals.find(([name,goal]) => player.stats[name][0] < goal && player.stats[name][1] > 0);
+    let stat = locked.build.statGoals.find(([name,goal]) => player.stats[name][0] < goal && player.stats[name][1] > 0);
+    if (!stat && locked.build.companion) stat = afterMilestones(locked.build.statGoals,player);
     const skill = phase.plan.find(s => (player.levels.get(s.id)||0) < s.target &&
         player.base >= s.base && player.job >= s.job &&
         s.needs.every(([id,level]) => (player.levels.get(id)||0) >= level));
@@ -119,11 +127,12 @@ export default function init(_parameters, api) {
             .forEach(c=>group.append(new Option(c.name,c.name)));
         jobSelect.append(group);
     }
-    function select(job,index=0) {
+    function select(job,index) {
         if (!byName.has(job)) return;
         jobSelect.value=job;
-        buildSelect.replaceChildren(...byName.get(job).builds.map((b,i)=>new Option(b.title,i)));
-        buildSelect.value=index;
+        const options=byName.get(job).builds;
+        buildSelect.replaceChildren(...options.map((b,i)=>new Option(b.title,i)));
+        buildSelect.value=index ?? (options.at(-1).companion ? options.length-1 : 0);
     }
     select('Novice');
     let charId=null, locked=null, profile=null, data=null, lastError=null, loading=false, queued=false, chosen=false;
